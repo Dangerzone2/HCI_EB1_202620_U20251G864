@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ciudad en movimiento - Panel del Segmento Conductor con rutas detalladas y asistente chatbot para organizar rutas y horarios.">
+  <title>Ciudad en movimiento — No dejes de moverte (Conductor)</title>
+  <link rel="icon" href="../favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-segment="conductor">
+  <a href="#contenido-conductor" class="skip-link">Saltar al panel del conductor</a>
+
+  <!-- CABECERA PRINCIPAL (Mantiene logo, título y lema; clic en logo regresa a Usuarios) -->
+  <header class="top-header" role="banner">
+    <div class="container header-grid">
+      <div class="brand-cluster">
+        <a
+          href="../index.html"
+          class="brand-logo-link"
+          title="Haz clic en el auto para volver al Segmento Usuarios"
+          aria-label="Logo Ciudad en movimiento. Presiona para regresar a la vista del Segmento Usuarios"
+        >
+          <img src="../assets/icons/logo-carro.svg" alt="" width="56" height="56">
+          <span class="logo-switch-hint" aria-hidden="true">Modo Usuarios</span>
+        </a>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Ciudad en movimiento</h1>
+            <span class="segment-pill is-driver">Conductor</span>
+          </div>
+          <p class="brand-tagline">no dejes de moverte</p>
+        </div>
+      </div>
+
+      <!-- Controles superiores derechos compartidos -->
+      <div class="header-controls" aria-label="Herramientas de accesibilidad y notificaciones">
+        <div class="voice-control-box" role="group" aria-label="Lectura por voz y control de sonido">
+          <button
+            type="button"
+            id="btn-voice-toggle"
+            class="btn-voice"
+            aria-pressed="false"
+            aria-label="Activar lectura por voz de la pantalla"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+              <path d="M11 5L6 9H2V15H6L11 19V5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="sound-wave wave-1" d="M15.54 8.46C16.4774 9.39764 17.004 10.6692 17.004 11.995C17.004 13.3208 16.4774 14.5924 15.54 15.53" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path class="sound-wave wave-2" d="M19.07 4.93C20.9447 6.80528 21.9979 9.34836 21.9979 12C21.9979 14.6516 20.9447 17.1947 19.07 19.07" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="voice-label">Lectura por voz</span>
+          </button>
+
+          <div class="volume-slider-wrap">
+            <label for="voice-volume" class="sr-only">Regular volumen de lectura por voz</label>
+            <input
+              type="range"
+              id="voice-volume"
+              class="volume-slider"
+              min="0"
+              max="100"
+              value="80"
+              aria-label="Regulador de sonido"
+            >
+            <span id="volume-value" class="volume-badge" aria-live="polite">80%</span>
+          </div>
+        </div>
+
+        <div class="notification-wrapper">
+          <button
+            type="button"
+            id="btn-bell"
+            class="btn-bell"
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-controls="alerts-panel"
+            aria-label="Mensajería de alertas y fallas del sistema"
+          >
+            <svg class="icon-svg bell-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13.73 21A2 2 0 0 1 10.27 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="alert-badge" class="alert-badge" aria-label="Alertas activas">2</span>
+          </button>
+
+          <aside
+            id="alerts-panel"
+            class="alerts-dropdown"
+            role="region"
+            aria-label="Alertas y fallas del sistema"
+            hidden
+          >
+            <div class="alerts-header">
+              <div>
+                <h2 class="alerts-title">Alertas y fallas del sistema</h2>
+                <p class="alerts-subtitle">Monitoreo automático en tiempo real</p>
+              </div>
+              <button type="button" id="btn-clear-alerts" class="btn-link-sm">Marcar leídas</button>
+            </div>
+            <ul id="alerts-list" class="alerts-list" aria-live="polite"></ul>
+            <div class="alerts-footer">
+              <button type="button" id="btn-simulate-alert" class="btn-outline-sm">
+                Simular alerta de ruta (Demo)
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL SEGMENTO CONDUCTOR:
+       - Izquierda abajo: Cuadrado grande con las rutas detalladas
+       - Derecha abajo: Chatbot asistente para organizar rutas y horarios -->
+  <main id="contenido-conductor" class="main-content">
+    <div class="container">
+      <div class="flow-feedback" role="status" aria-live="polite">
+        <span class="feedback-dot" aria-hidden="true"></span>
+        <span id="driver-feedback-text">Panel de Conductor activo. Pulsa el logo del auto arriba a la izquierda para volver al Segmento Usuarios.</span>
+      </div>
+
+      <div class="driver-workspace-grid">
+        <!-- IZQUIERDA ABAJO: CUADRADO GRANDE CON RUTAS DETALLADAS -->
+        <section class="driver-routes-square" aria-labelledby="driver-routes-heading">
+          <div class="routes-square-header">
+            <div>
+              <h2 id="driver-routes-heading" class="panel-title">Rutas detalladas del conductor</h2>
+              <p class="panel-desc">Itinerario operativo, paraderos asignados y ventanas horarias de tu jornada.</p>
+            </div>
+
+            <div class="routes-filter-group" role="group" aria-label="Filtrar rutas por estado">
+              <button type="button" class="btn-filter is-active" data-filter="todas">Todas</button>
+              <button type="button" class="btn-filter" data-filter="En curso">En curso</button>
+              <button type="button" class="btn-filter" data-filter="Programada">Programadas</button>
+            </div>
+          </div>
+
+          <!-- Indicadores rápidos de jornada -->
+          <div class="driver-kpi-strip" aria-label="Resumen operativo del turno">
+            <div class="kpi-box">
+              <span class="kpi-label">Rutas asignadas</span>
+              <strong id="kpi-total-routes" class="kpi-value">3 rutas</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Horario de jornada</span>
+              <strong id="kpi-schedule-window" class="kpi-value">07:00 – 16:30</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Estado de organización</span>
+              <strong id="kpi-sync-status" class="kpi-value is-accent">Sincronizado</strong>
+            </div>
+          </div>
+
+          <!-- Contenedor grande scrollable de rutas detalladas -->
+          <div id="driver-routes-list" class="driver-routes-list" aria-live="polite"></div>
+        </section>
+
+        <!-- DERECHA ABAJO: CHATBOT PARA ORGANIZAR RUTAS Y HORARIOS -->
+        <aside class="driver-chatbot-box" aria-labelledby="chatbot-heading">
+          <div class="chatbot-header">
+            <div class="chatbot-identity">
+              <span class="chatbot-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <rect x="4" y="6" width="16" height="12" rx="3" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="9" cy="12" r="1.5" fill="currentColor"/>
+                  <circle cx="15" cy="12" r="1.5" fill="currentColor"/>
+                  <path d="M12 3V6M8 18V20M16 18V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div>
+                <h2 id="chatbot-heading" class="chatbot-title">Asistente de Rutas y Horarios</h2>
+                <p class="chatbot-status"><i class="online-dot"></i>En línea · Organizador inteligente</p>
+              </div>
+            </div>
+            <button type="button" id="btn-reset-chat" class="btn-link-sm" title="Reiniciar conversación y rutas">
+              Reiniciar
+            </button>
+          </div>
+
+          <!-- Mensajes del chatbot -->
+          <div id="chatbot-messages" class="chatbot-messages" role="log" aria-live="polite"></div>
+
+          <!-- Sugerencias rápidas -->
+          <div class="chatbot-chips" aria-label="Comandos rápidos para organizar rutas">
+            <button type="button" class="chat-chip" data-prompt="Organizar horarios de hoy">
+              Organizar horarios
+            </button>
+            <button type="button" class="chat-chip" data-prompt="Priorizar rutas por tráfico">
+              Optimizar por tráfico
+            </button>
+            <button type="button" class="chat-chip" data-prompt="Agregar ruta 15:00 Parque de la Exposición">
+              + Ruta 15:00
+            </button>
+            <button type="button" class="chat-chip" data-prompt="Resumen de jornada">
+              Resumen jornada
+            </button>
+          </div>
+
+          <!-- Formulario de entrada de mensaje -->
+          <form id="chatbot-form" class="chatbot-input-row">
+            <label for="chatbot-input" class="sr-only">Escribe una instrucción para organizar tus rutas u horarios</label>
+            <input
+              type="text"
+              id="chatbot-input"
+              class="chatbot-input"
+              placeholder="Ej: Organizar horarios o agregar ruta 14:30..."
+              autocomplete="off"
+              required
+            >
+            <button type="submit" class="btn-chat-send" aria-label="Enviar mensaje al asistente">
+              Enviar
+            </button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>Ciudad en movimiento</strong> — <span>no dejes de moverte</span> · <a href="../index.html" class="footer-link">Volver a Segmento Usuarios</a>
+      </div>
+      <div class="footer-specs">
+        <span>Paleta 60-30-10: 60% Blanco (#FFFFFF) · 30% Negro (#111318) · 10% Azul (#0057FF)</span>
+        <span>Tipografía: Sistema Geométrica / Humanista Sans-Serif (16px base, escala modular 1.25)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

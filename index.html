@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ciudad en movimiento - Plataforma de movilidad urbana inteligente para usuarios. Planifica horarios, zonas y transportes.">
+  <title>Ciudad en movimiento — No dejes de moverte (Usuarios)</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-segment="usuarios">
+  <a href="#contenido-principal" class="skip-link">Saltar al flujo principal</a>
+
+  <!-- CABECERA PRINCIPAL -->
+  <header class="top-header" role="banner">
+    <div class="container header-grid">
+      <!-- Marca: Logo carro interactivo a la izquierda del todo + Título y lema -->
+      <div class="brand-cluster">
+        <a
+          href="pages/conductor.html"
+          class="brand-logo-link"
+          title="Haz clic en el auto para cambiar al Segmento Conductor"
+          aria-label="Logo Ciudad en movimiento. Presiona para cambiar a la vista del Segmento Conductor"
+        >
+          <img src="assets/icons/logo-carro.svg" alt="" width="56" height="56">
+          <span class="logo-switch-hint" aria-hidden="true">Modo Conductor</span>
+        </a>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Ciudad en movimiento</h1>
+            <span class="segment-pill">Usuarios</span>
+          </div>
+          <p class="brand-tagline">no dejes de moverte</p>
+        </div>
+      </div>
+
+      <!-- Controles superiores derechos: Lectura por voz con regulación de sonido + Campana de mensajería -->
+      <div class="header-controls" aria-label="Herramientas de accesibilidad y notificaciones">
+        <div class="voice-control-box" role="group" aria-label="Lectura por voz y control de sonido">
+          <button
+            type="button"
+            id="btn-voice-toggle"
+            class="btn-voice"
+            aria-pressed="false"
+            aria-label="Activar lectura por voz de la pantalla"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+              <path d="M11 5L6 9H2V15H6L11 19V5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="sound-wave wave-1" d="M15.54 8.46C16.4774 9.39764 17.004 10.6692 17.004 11.995C17.004 13.3208 16.4774 14.5924 15.54 15.53" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path class="sound-wave wave-2" d="M19.07 4.93C20.9447 6.80528 21.9979 9.34836 21.9979 12C21.9979 14.6516 20.9447 17.1947 19.07 19.07" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="voice-label">Lectura por voz</span>
+          </button>
+
+          <div class="volume-slider-wrap">
+            <label for="voice-volume" class="sr-only">Regular volumen de lectura por voz</label>
+            <input
+              type="range"
+              id="voice-volume"
+              class="volume-slider"
+              min="0"
+              max="100"
+              value="80"
+              aria-label="Regulador de sonido"
+            >
+            <span id="volume-value" class="volume-badge" aria-live="polite">80%</span>
+          </div>
+        </div>
+
+        <div class="notification-wrapper">
+          <button
+            type="button"
+            id="btn-bell"
+            class="btn-bell"
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-controls="alerts-panel"
+            aria-label="Mensajería de alertas y fallas del sistema"
+          >
+            <svg class="icon-svg bell-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13.73 21A2 2 0 0 1 10.27 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="alert-badge" class="alert-badge" aria-label="Alertas activas">2</span>
+          </button>
+
+          <aside
+            id="alerts-panel"
+            class="alerts-dropdown"
+            role="region"
+            aria-label="Alertas y fallas del sistema"
+            hidden
+          >
+            <div class="alerts-header">
+              <div>
+                <h2 class="alerts-title">Alertas y fallas del sistema</h2>
+                <p class="alerts-subtitle">Monitoreo automático en tiempo real</p>
+              </div>
+              <button type="button" id="btn-clear-alerts" class="btn-link-sm">Marcar leídas</button>
+            </div>
+            <ul id="alerts-list" class="alerts-list" aria-live="polite"></ul>
+            <div class="alerts-footer">
+              <button type="button" id="btn-simulate-alert" class="btn-outline-sm">
+                Simular alerta de ruta (Demo)
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido-principal" class="main-content">
+    <div class="container">
+      <!-- BARRA DE TRES APARTADOS EN UNA MISMA LÍNEA ENMARCADOS -->
+      <nav class="steps-frame" aria-label="Apartados de reserva secuencial">
+        <div class="steps-row" role="tablist" aria-label="Flujo de selección">
+          <button
+            type="button"
+            role="tab"
+            id="tab-horarios"
+            class="step-tab is-active is-unlocked"
+            aria-selected="true"
+            aria-controls="panel-horarios"
+            data-step="horarios"
+          >
+            <span class="step-status-icon" aria-hidden="true">1</span>
+            <span class="step-name">Horarios</span>
+            <span class="step-state-tag" id="tag-horarios">Activo</span>
+          </button>
+
+          <span class="step-connector" aria-hidden="true"></span>
+
+          <button
+            type="button"
+            role="tab"
+            id="tab-mapas"
+            class="step-tab is-locked"
+            aria-selected="false"
+            aria-disabled="true"
+            aria-controls="panel-mapas"
+            data-step="mapas"
+          >
+            <span class="step-status-icon" id="icon-mapas" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
+                <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 11V7A4 4 0 0 1 16 7V11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="step-name">Mapas</span>
+            <span class="step-state-tag" id="tag-mapas">Bloqueado</span>
+          </button>
+
+          <span class="step-connector" aria-hidden="true"></span>
+
+          <button
+            type="button"
+            role="tab"
+            id="tab-transportes"
+            class="step-tab is-locked"
+            aria-selected="false"
+            aria-disabled="true"
+            aria-controls="panel-transportes"
+            data-step="transportes"
+          >
+            <span class="step-status-icon" id="icon-transportes" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
+                <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 11V7A4 4 0 0 1 16 7V11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="step-name">Transportes</span>
+            <span class="step-state-tag" id="tag-transportes">Bloqueado</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- BANNER DE RETROALIMENTACIÓN / PREVENCIÓN DE ERRORES -->
+      <div id="flow-feedback" class="flow-feedback" role="status" aria-live="polite">
+        <span class="feedback-dot" aria-hidden="true"></span>
+        <span id="flow-feedback-text">Paso 1 de 3: Selecciona una fecha disponible en el calendario para desbloquear Mapas.</span>
+      </div>
+
+      <!-- APARTADO 1: HORARIOS -->
+      <section
+        id="panel-horarios"
+        class="step-panel is-visible"
+        role="tabpanel"
+        aria-labelledby="tab-horarios"
+      >
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">1. Horarios</h2>
+              <p class="panel-desc">Elige una fecha disponible en el calendario. El apartado de Mapas se desbloqueará automáticamente.</p>
+            </div>
+            <div class="calendar-legend" aria-label="Leyenda del calendario">
+              <span class="legend-item"><i class="dot dot-available"></i>Disponible</span>
+              <span class="legend-item"><i class="dot dot-selected"></i>Seleccionado</span>
+              <span class="legend-item"><i class="dot dot-unavailable"></i>Sin cupo</span>
+            </div>
+          </div>
+
+          <div class="calendar-container">
+            <div class="calendar-nav">
+              <button type="button" id="btn-prev-month" class="btn-cal-nav" aria-label="Mes anterior">
+                &larr; Anterior
+              </button>
+              <h3 id="calendar-month-label" class="calendar-month-title">Junio 2026</h3>
+              <button type="button" id="btn-next-month" class="btn-cal-nav" aria-label="Mes siguiente">
+                Siguiente &rarr;
+              </button>
+            </div>
+
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Lun</span>
+              <span>Mar</span>
+              <span>Mié</span>
+              <span>Jue</span>
+              <span>Vie</span>
+              <span>Sáb</span>
+              <span>Dom</span>
+            </div>
+
+            <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="Días del mes"></div>
+          </div>
+
+          <div class="summary-box summary-horarios" aria-live="polite">
+            <div class="summary-grid-two">
+              <div class="summary-field">
+                <span class="summary-label">Fecha seleccionada:</span>
+                <strong id="summary-selected-date" class="summary-value is-pending">Ninguna fecha elegida aún</strong>
+              </div>
+              <div class="summary-field">
+                <span class="summary-label">Días disponibles para elegir:</span>
+                <span id="summary-available-days" class="summary-value-secondary">Cargando días...</span>
+              </div>
+            </div>
+
+            <div class="summary-actions" id="horarios-next-wrap" hidden>
+              <span class="unlock-pill">Mapas desbloqueado</span>
+              <button type="button" id="btn-go-mapas" class="btn-primary-action">
+                Continuar a Mapas &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- APARTADO 2: MAPAS -->
+      <section
+        id="panel-mapas"
+        class="step-panel"
+        role="tabpanel"
+        aria-labelledby="tab-mapas"
+        hidden
+      >
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">2. Mapas</h2>
+              <p class="panel-desc">Selecciona la zona de destino o punto de abordaje. Al confirmar, se desbloqueará Transportes.</p>
+            </div>
+            <button type="button" class="btn-back-step" data-goto="horarios">&larr; Cambiar fecha</button>
+          </div>
+
+          <div class="zones-frame" role="radiogroup" aria-label="Zonas disponibles en el mapa">
+            <div id="zones-grid" class="zones-grid"></div>
+          </div>
+
+          <div class="summary-box summary-mapas" aria-live="polite">
+            <div class="summary-grid-two">
+              <div class="summary-field">
+                <span class="summary-label">Mapa seleccionado:</span>
+                <strong id="summary-selected-map" class="summary-value is-pending">Selecciona una zona arriba</strong>
+              </div>
+              <div class="summary-field">
+                <span class="summary-label">Dirección:</span>
+                <span id="summary-selected-address" class="summary-value-secondary">—</span>
+              </div>
+            </div>
+
+            <div class="summary-actions" id="mapas-next-wrap" hidden>
+              <span class="unlock-pill">Transportes desbloqueado</span>
+              <button type="button" id="btn-go-transportes" class="btn-primary-action">
+                Continuar a Transportes &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- APARTADO 3: TRANSPORTES -->
+      <section
+        id="panel-transportes"
+        class="step-panel"
+        role="tabpanel"
+        aria-labelledby="tab-transportes"
+        hidden
+      >
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">3. Transportes</h2>
+              <p class="panel-desc">Elige el vehículo o bus en el que deseas viajar para completar tu resumen de reserva.</p>
+            </div>
+            <button type="button" class="btn-back-step" data-goto="mapas">&larr; Cambiar mapa</button>
+          </div>
+
+          <div id="transports-grid" class="transports-grid" role="radiogroup" aria-label="Tipos de transporte disponibles"></div>
+
+          <div class="final-summary-wrapper" aria-live="polite">
+            <div class="final-summary-card">
+              <div class="final-summary-header">
+                <h3 class="final-summary-title">Resumen de tu viaje</h3>
+                <span class="demo-tag">Datos de demostración</span>
+              </div>
+
+              <dl class="final-summary-list">
+                <div class="final-item">
+                  <dt>Transporte:</dt>
+                  <dd id="final-transport" class="is-pending">Selecciona un vehículo arriba</dd>
+                </div>
+                <div class="final-item">
+                  <dt>Fecha:</dt>
+                  <dd id="final-date">—</dd>
+                </div>
+                <div class="final-item">
+                  <dt>Mapa:</dt>
+                  <dd id="final-map">—</dd>
+                </div>
+              </dl>
+
+              <div class="reserve-corner-row">
+                <p class="reserve-note" id="reserve-helper-text">
+                  Selecciona un tipo de transporte para habilitar la reserva.
+                </p>
+                <button
+                  type="button"
+                  id="btn-reservar"
+                  class="btn-reserve-square"
+                  disabled
+                >
+                  Reservar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL DE CONFIRMACIÓN DE RESERVA -->
+  <div id="reserve-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none">
+          <path d="M20 6L9 17L4 12" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 id="modal-title" class="modal-title">¡Reserva confirmada!</h2>
+      <p class="modal-subtitle">Tu viaje ha sido registrado en el sistema y enviado a la campana de notificaciones.</p>
+
+      <div id="modal-details" class="modal-details"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-close-modal" class="btn-primary-action">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>Ciudad en movimiento</strong> — <span>no dejes de moverte</span> · <a href="pages/conductor.html" class="footer-link">Cambiar a Segmento Conductor</a>
+      </div>
+      <div class="footer-specs">
+        <span>Paleta 60-30-10: 60% Blanco (#FFFFFF) · 30% Negro (#111318) · 10% Azul (#0057FF)</span>
+        <span>Tipografía: Sistema Geométrica / Humanista Sans-Serif (16px base, escala modular 1.25)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
